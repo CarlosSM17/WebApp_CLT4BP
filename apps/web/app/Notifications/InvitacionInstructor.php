@@ -37,6 +37,6 @@ class InvitacionInstructor extends Notification implements ShouldQueue
             ->greeting("Hola, {$notifiable->name}")
             ->line('Te dieron de alta como instructor. Define tu contraseña para activar la cuenta.')
             ->action('Definir mi contraseña', $url)
-            ->line("El enlace vence en {$horas} horas. Después deberás activar la verificación en dos pasos.");
+            ->line("El enlace vence en {$horas} horas.".(config('clt4bp.dos_pasos') ? ' Después deberás activar la verificación en dos pasos.' : ''));
     }
 }

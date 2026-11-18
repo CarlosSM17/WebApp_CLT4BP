@@ -117,7 +117,7 @@ onMounted(cargar)
           <span v-else-if="!u.invitacion_aceptada" class="text-amber-700"
             >Invitación pendiente</span
           >
-          <span v-else-if="!u.dos_pasos" class="text-amber-700">Sin verificación en dos pasos</span>
+          <span v-else-if="u.requiere_dos_pasos && !u.dos_pasos" class="text-amber-700">Sin verificación en dos pasos</span>
           <span v-else class="text-green-700">Activo</span>
         </td>
         <td class="space-x-3 text-right">

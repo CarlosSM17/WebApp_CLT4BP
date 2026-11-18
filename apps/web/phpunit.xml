@@ -32,5 +32,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Las pruebas ejercitan la verificación en dos pasos; las de ConsolaLoginTest la apagan para probar sin ella -->
+        <env name="CLT4BP_DOS_PASOS" value="true"/>
     </php>
 </phpunit>

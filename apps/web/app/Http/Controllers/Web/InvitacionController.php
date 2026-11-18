@@ -41,6 +41,11 @@ class InvitacionController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         Auditoria::registrar('instructor.invitacion_aceptada', $user);
+        if (! config('clt4bp.dos_pasos')) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'Contraseña definida. Ya puedes entrar a la web y a la consola.']);
+
+            return redirect()->route('dashboard');
+        }
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Contraseña definida. Ahora activa la verificación en dos pasos.']);
 
         return redirect()->route('security.edit');

@@ -7,8 +7,15 @@ import type { ElementoRemoto, TipoElemento } from '../../shared/diseno'
 import { ordenDe, padreDe } from '../../shared/diseno'
 import ejemplo from '../../../../../packages/contracts/examples/diseno-curso/clase-recorridos.json'
 
+interface ServidorFalso {
+  pedir: <T>(metodo: Metodo, ruta: string, cuerpo?: unknown) => Promise<Respuesta<T>>
+  elementos: Map<string, ElementoRemoto>
+  desconectar: () => boolean
+  conectar: () => boolean
+}
+
 /** Servidor falso con las mismas reglas que Laravel (control optimista de versión). */
-function servidorFalso() {
+function servidorFalso(): ServidorFalso {
   const elementos = new Map<string, ElementoRemoto>()
   let seq = 0
   let enLinea = true

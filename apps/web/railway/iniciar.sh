@@ -24,6 +24,12 @@ if [ "${CLT4BP_SEMBRAR:-no}" = "si" ]; then
     done
 fi
 
+# Instructores de prueba (instructor01 a instructor03@clt4bp.test) con la clave CLT4BP_PRUEBA_PASSWORD, si está
+# definida (12 caracteres o más). Se puede repetir: no duplica ni cambia contraseñas. Quítala para dejar de crearlos
+if [ -n "${CLT4BP_PRUEBA_PASSWORD:-}" ]; then
+    php artisan db:seed --class=InstructoresPruebaSeeder --force
+fi
+
 php artisan optimize
 
 # Calificación de envíos, análisis y avisos

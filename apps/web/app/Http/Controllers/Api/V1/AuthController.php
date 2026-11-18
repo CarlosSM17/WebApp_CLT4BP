@@ -37,19 +37,22 @@ class AuthController extends Controller
         if ($user->estaSuspendido()) {
             abort(403, 'Tu cuenta está suspendida.');
         }
-        if ($user->two_factor_confirmed_at === null) {
-            abort(403, 'Activa la verificación en dos pasos en la web (Configuración → Seguridad) antes de usar la consola.');
-        }
+        // Con la verificación en dos pasos apagada (config/clt4bp.php) basta la contraseña, aunque la cuenta la tuviera
+        if (config('clt4bp.dos_pasos')) {
+            if ($user->two_factor_confirmed_at === null) {
+                abort(403, 'Activa la verificación en dos pasos en la web (Configuración → Seguridad) antes de usar la consola.');
+            }
 
-        if (empty($datos['code']) && empty($datos['recovery_code'])) {
-            return response()->json([
-                'requires_two_factor' => true,
-                'message' => 'Escribe el código de tu aplicación de autenticación.',
-            ], 422);
-        }
+            if (empty($datos['code']) && empty($datos['recovery_code'])) {
+                return response()->json([
+                    'requires_two_factor' => true,
+                    'message' => 'Escribe el código de tu aplicación de autenticación.',
+                ], 422);
+            }
 
-        if (! $this->segundoFactorValido($user, $totp, $datos['code'] ?? null, $datos['recovery_code'] ?? null)) {
-            throw ValidationException::withMessages(['code' => 'El código no es válido.']);
+            if (! $this->segundoFactorValido($user, $totp, $datos['code'] ?? null, $datos['recovery_code'] ?? null)) {
+                throw ValidationException::withMessages(['code' => 'El código no es válido.']);
+            }
         }
 
         $token = $user->createToken(

@@ -164,6 +164,8 @@ return [
         Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
+        // Siempre registrada: sus rutas generan las de Wayfinder que importa el aula. Si se exige o no lo decide
+        // CLT4BP_DOS_PASOS (config/clt4bp.php), en App\Actions\Fortify\DosPasosOpcional y en la consola
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;
 use Database\Seeders\CuentasPruebaSeeder;
+use Database\Seeders\InstructoresPruebaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -25,7 +26,7 @@ class CuentasPruebaSeederTest extends TestCase
 
         $this->seed(CuentasPruebaSeeder::class);
 
-        $this->assertSame(2, User::role(Rol::Instructor->value)->count());
+        $this->assertSame(3, User::role(Rol::Instructor->value)->count());
         $this->assertSame(20, User::role(Rol::Estudiante->value)->count());
 
         $curso = Course::where('titulo', 'Curso de prueba')->sole();
@@ -57,10 +58,28 @@ class CuentasPruebaSeederTest extends TestCase
         config(['clt4bp.prueba_password' => 'otra-clave-larga-de-prueba']);
         $this->seed(CuentasPruebaSeeder::class);
 
-        $this->assertSame(22, User::count());
+        $this->assertSame(23, User::count());
         $this->assertSame(1, Course::count());
         $this->assertSame(20, Enrollment::count());
         $this->assertTrue(Hash::check(self::CLAVE, User::where('email', 'prueba01@clt4bp.test')->sole()->password));
+    }
+
+    public function test_solo_instructores_crea_los_tres_sin_estudiantes_ni_curso_y_entran_a_la_consola(): void
+    {
+        config(['clt4bp.prueba_password' => self::CLAVE, 'clt4bp.dos_pasos' => false]);
+
+        $this->seed(InstructoresPruebaSeeder::class);
+        $this->seed(InstructoresPruebaSeeder::class);
+
+        $this->assertSame(
+            ['instructor01@clt4bp.test', 'instructor02@clt4bp.test', 'instructor03@clt4bp.test'],
+            User::role(Rol::Instructor->value)->orderBy('email')->pluck('email')->all(),
+        );
+        $this->assertSame(0, User::role(Rol::Estudiante->value)->count());
+        $this->assertSame(0, Course::count());
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'instructor03@clt4bp.test', 'password' => self::CLAVE, 'device_name' => 'p'])
+            ->assertOk()->assertJsonPath('user.roles', ['instructor']);
     }
 
     public function test_fuera_de_local_exige_una_clave_larga(): void

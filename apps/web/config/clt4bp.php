@@ -11,6 +11,10 @@ return [
     // cuenta como verificada: para donde el correo no puede salir (Railway bloquea el SMTP en el plan Hobby)
     'verificar_correo' => (bool) env('CLT4BP_VERIFICAR_CORREO', true),
 
+    // Verificación en dos pasos (web y consola). Apagada por omisión: se entra solo con la contraseña, aunque la cuenta
+    // la hubiera activado, y Seguridad no ofrece activarla. CLT4BP_DOS_PASOS=true la vuelve a exigir al personal
+    'dos_pasos' => (bool) env('CLT4BP_DOS_PASOS', false),
+
     // Horas de vigencia del enlace de invitación a instructores.
     'invitacion_horas' => 72,
 

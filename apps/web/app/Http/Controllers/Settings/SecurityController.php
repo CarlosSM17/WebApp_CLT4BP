@@ -18,12 +18,14 @@ class SecurityController extends Controller
      */
     public function edit(TwoFactorAuthenticationRequest $request): Response
     {
+        // Con la verificación en dos pasos apagada (config/clt4bp.php) la página no la ofrece
+        $ofrecerDosPasos = Features::canManageTwoFactorAuthentication() && config('clt4bp.dos_pasos');
         $props = [
-            'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
+            'canManageTwoFactor' => $ofrecerDosPasos,
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ];
 
-        if (Features::canManageTwoFactorAuthentication()) {
+        if ($ofrecerDosPasos) {
             $request->ensureStateIsValid();
 
             $props['twoFactorEnabled'] = $request->user()->hasEnabledTwoFactorAuthentication();

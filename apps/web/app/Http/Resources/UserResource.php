@@ -18,6 +18,8 @@ class UserResource extends JsonResource
             'institucion' => $this->institucion,
             'roles' => $this->getRoleNames(),
             'dos_pasos' => $this->two_factor_confirmed_at !== null,
+            // La consola solo marca «sin verificación en dos pasos» cuando la plataforma la exige
+            'requiere_dos_pasos' => (bool) config('clt4bp.dos_pasos'),
             'invitacion_aceptada' => $this->invitacion_aceptada_at !== null,
             'suspendido' => $this->suspendido_at !== null,
             'created_at' => $this->created_at,

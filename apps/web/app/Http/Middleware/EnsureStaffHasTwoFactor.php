@@ -13,7 +13,7 @@ class EnsureStaffHasTwoFactor
     {
         $user = $request->user();
 
-        if ($user && $user->esPersonal() && $user->two_factor_confirmed_at === null
+        if (config('clt4bp.dos_pasos') && $user && $user->esPersonal() && $user->two_factor_confirmed_at === null
             && ! $request->routeIs('security.*', 'two-factor.*', 'password.confirm*', 'logout', 'user-password.*')) {
             Inertia::flash('toast', ['type' => 'warning', 'message' => 'Activa la verificación en dos pasos para continuar.']);
 

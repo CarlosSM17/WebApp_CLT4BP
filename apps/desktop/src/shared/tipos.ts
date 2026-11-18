@@ -5,6 +5,7 @@ export interface Usuario {
   institucion: string | null
   roles: string[]
   dos_pasos: boolean
+  requiere_dos_pasos: boolean
   invitacion_aceptada: boolean
   suspendido: boolean
 }

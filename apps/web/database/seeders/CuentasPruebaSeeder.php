@@ -13,17 +13,17 @@ use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
- * Cuentas de prueba para una instalación limpia: 2 instructores y 20 estudiantes inscritos en un curso. No corre con
+ * Cuentas de prueba para una instalación limpia: 3 instructores y 20 estudiantes inscritos en un curso. No corre con
  * `db:seed`; se pide aparte: `php artisan db:seed --class=CuentasPruebaSeeder`. Se puede repetir sin duplicar nada ni
- * cambiar contraseñas. Los correos usan el dominio reservado .test, así que ningún aviso le llega a nadie. Los
- * instructores activan la verificación en dos pasos al entrar a la web, como cualquier otro: la consola la exige.
+ * cambiar contraseñas. Los correos usan el dominio reservado .test, así que ningún aviso le llega a nadie. Si la
+ * plataforma exige la verificación en dos pasos (CLT4BP_DOS_PASOS), los instructores la activan al entrar a la web.
  * No usa fábricas: en producción no está instalado Faker.
  */
 class CuentasPruebaSeeder extends Seeder
 {
     private const DOMINIO = 'clt4bp.test';
 
-    private const INSTRUCTORES = ['Instructor Prueba 1', 'Instructor Prueba 2'];
+    private const INSTRUCTORES = ['Instructor Prueba 1', 'Instructor Prueba 2', 'Instructor Prueba 3'];
 
     private const ESTUDIANTES = [
         'Ana López', 'Bruno Castillo', 'Carla Méndez', 'Diego Ramírez', 'Elena Torres',
@@ -35,11 +35,7 @@ class CuentasPruebaSeeder extends Seeder
     public function run(): void
     {
         $password = $this->password();
-
-        $instructores = [];
-        foreach (self::INSTRUCTORES as $i => $nombre) {
-            $instructores[] = $this->cuenta(sprintf('instructor%02d', $i + 1), $nombre, $password, Rol::Instructor);
-        }
+        $instructores = $this->instructores($password);
 
         $curso = Course::firstOrCreate(
             ['owner_id' => $instructores[0]->id, 'titulo' => 'Curso de prueba'],
@@ -56,6 +52,17 @@ class CuentasPruebaSeeder extends Seeder
         }
     }
 
+    /** @return list<User> */
+    protected function instructores(string $password): array
+    {
+        $instructores = [];
+        foreach (self::INSTRUCTORES as $i => $nombre) {
+            $instructores[] = $this->cuenta(sprintf('instructor%02d', $i + 1), $nombre, $password, Rol::Instructor);
+        }
+
+        return $instructores;
+    }
+
     private function cuenta(string $usuario, string $nombre, string $password, Rol $rol): User
     {
         $cuenta = User::firstOrCreate(
@@ -69,7 +76,7 @@ class CuentasPruebaSeeder extends Seeder
     }
 
     /** En local basta la clave de siempre; en cualquier otro entorno hay que definir una larga. */
-    private function password(): string
+    protected function password(): string
     {
         $password = (string) config('clt4bp.prueba_password');
         if ($password === '' && app()->isLocal()) {

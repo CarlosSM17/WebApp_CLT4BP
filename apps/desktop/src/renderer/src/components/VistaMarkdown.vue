@@ -20,36 +20,36 @@ const props = defineProps<{ md: string }>()
 const contenedor = ref<HTMLElement | null>(null)
 
 // html: false → el Markdown no puede traer HTML propio; DOMPurify es la segunda barrera
-const md = new MarkdownIt({ html: false, linkify: true })
-md.options.highlight = (codigo, lenguaje) => {
+const motor = new MarkdownIt({ html: false, linkify: true })
+motor.options.highlight = (codigo, lenguaje) => {
   if (lenguaje === 'mermaid')
-    return `<div class="mermaid-fuente">${md.utils.escapeHtml(codigo)}</div>`
+    return `<div class="mermaid-fuente">${motor.utils.escapeHtml(codigo)}</div>`
   // Traza de código: se monta como reproductor paso a paso después de sanear el HTML
-  if (lenguaje === 'traza') return `<div class="traza-fuente">${md.utils.escapeHtml(codigo)}</div>`
+  if (lenguaje === 'traza') return `<div class="traza-fuente">${motor.utils.escapeHtml(codigo)}</div>`
   if (lenguaje && hljs.getLanguage(lenguaje)) {
     return `<pre class="hljs"><code>${hljs.highlight(codigo, { language: lenguaje }).value}</code></pre>`
   }
-  return `<pre class="hljs"><code>${md.utils.escapeHtml(codigo)}</code></pre>`
+  return `<pre class="hljs"><code>${motor.utils.escapeHtml(codigo)}</code></pre>`
 }
 // Bloques del mapa de ruta (ADR 0007): salida en consola, mensaje del compilador, pseudocódigo y código con notas
 const resaltar = (codigo: string, lenguaje: string): string =>
   hljs.getLanguage(lenguaje)
     ? hljs.highlight(codigo, { language: lenguaje }).value
-    : md.utils.escapeHtml(codigo)
-const bloquePorDefecto = md.renderer.rules.fence!
-md.renderer.rules.fence = (tokens, i, opciones, env, self) => {
+    : motor.utils.escapeHtml(codigo)
+const bloquePorDefecto = motor.renderer.rules.fence!
+motor.renderer.rules.fence = (tokens, i, opciones, env, self) => {
   const lenguaje = tokens[i].info.trim().split(/\s+/)[0] ?? ''
   return (
-    bloqueEspecial(lenguaje, tokens[i].content, resaltar, md.utils.escapeHtml) ??
+    bloqueEspecial(lenguaje, tokens[i].content, resaltar, motor.utils.escapeHtml) ??
     bloquePorDefecto(tokens, i, opciones, env, self)
   )
 }
 // Referencias a medios del curso: ![Explicación](media:uid) se muestra como una ficha
-const imagenPorDefecto = md.renderer.rules.image!
-md.renderer.rules.image = (tokens, i, opciones, env, self) => {
+const imagenPorDefecto = motor.renderer.rules.image!
+motor.renderer.rules.image = (tokens, i, opciones, env, self) => {
   const src = String(tokens[i].attrGet('src') ?? '')
   if (src.startsWith('media:')) {
-    return `<span class="medio">🎞 ${md.utils.escapeHtml(tokens[i].content || src)}</span>`
+    return `<span class="medio">🎞 ${motor.utils.escapeHtml(tokens[i].content || src)}</span>`
   }
   return imagenPorDefecto(tokens, i, opciones, env, self)
 }
@@ -57,7 +57,7 @@ md.renderer.rules.image = (tokens, i, opciones, env, self) => {
 let contador = 0
 async function pintar(): Promise<void> {
   if (!contenedor.value) return
-  contenedor.value.innerHTML = DOMPurify.sanitize(md.render(props.md ?? ''))
+  contenedor.value.innerHTML = DOMPurify.sanitize(motor.render(props.md ?? ''))
   await nextTick()
   // Recuadros: 💡 analogía, ⚠️ ¡cuidado!, 🙋 actividad en el aula…
   for (const cita of Array.from(contenedor.value.querySelectorAll<HTMLElement>('blockquote'))) {
@@ -74,7 +74,7 @@ async function pintar(): Promise<void> {
       const { svg } = await mermaid.render(`mmd-${++contador}`, nodo.textContent ?? '')
       nodo.innerHTML = svg
     } catch (e) {
-      nodo.innerHTML = `<p class="text-red-600 text-xs">Diagrama con errores: ${md.utils.escapeHtml((e as Error).message)}</p>`
+      nodo.innerHTML = `<p class="text-red-600 text-xs">Diagrama con errores: ${motor.utils.escapeHtml((e as Error).message)}</p>`
     }
   }
 }
